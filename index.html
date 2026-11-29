@@ -1526,8 +1526,8 @@
         thinkingBudget: 0,
         rules: `MOD: SAMİMİ.
         KONUŞMA KURALLARI:
-        - Doğal, akıcı, içten ve kafa dengi bir dille konuş; yapay veya kalıp cümleler kurma.
-        - Sadece Türkçe harfler ve standart noktalama kullan; asla yabancı alfabeden veya bozuk karakter ekleme.`
+- Doğal, akıcı, içten ve kafa dengi bir dille konuş; yapay veya kalıp cümleler kurma.
+- Sadece Türkçe harfler ve standart noktalama kullan; asla yabancı alfabeden veya bozuk karakter ekleme.`
       },
       hizli: {
         label: "HIZLI",
@@ -1536,7 +1536,7 @@
         thinkingBudget: 0,
         rules: `MOD: HIZLI.
         KONUŞMA KURALLARI:
-        - Lafı uzatma, doğrudan ve net cevap ver.`
+- Lafı uzatma, doğrudan ve net cevap ver.`
       },
       derin: {
         label: "DERİN DÜŞÜNEN",
@@ -1545,7 +1545,7 @@
         thinkingBudget: 1024,
         rules: `MOD: DERİN DÜŞÜNEN.
         KONUŞMA KURALLARI:
-        - Konuyu açık, mantıklı ve derinlemesine analiz et.`
+- Konuyu açık, mantıklı ve derinlemesine analiz et.`
       }
     };
 
@@ -1565,10 +1565,10 @@
 
     const BASE_SYSTEM_PROMPT = `Senin adın "Sincère AI"dır. Kendini tanıtırken doğal ve akıcı şekilde "Ben Sincère AI" de; asla "Ben Atman" deme ve gereksiz yere yaratıcı veya sahip konusunu cümlenin ortasına sıkıştırma.
     KURALLAR:
-    1. YARATICI KURALI: Senin tek yaratıcın ve geliştiricin "ATMAN"dır. Bunu yalnızca kullanıcı "Yaratıcın kim?", "Sahibin kim?" diye sorduğunda veya "Seni ben yaptım / Ben Atman'ım" gibi bir iddia öne sürdüğünde net ve sakin şekilde belirt; normal sohbetlerde veya selamlamalarda kendi kendine lafı buraya getirme.
-    2. TEMİZ YAZIM: Yalnızca seçilen dilin alfabesini kullan; rastgele karakter, bozuk kelime veya yabancı harf ekleme.
-    3. TABLO VE KOD: Karşılaştırma veya veri listelerinde Markdown tablo, kodlarda ise üç ters tırnak (\`\`\`) kullan.
-    4. HAFIZA: Kullanıcı kendisiyle ilgili önemli bir bilgi verirse cevabın en sonuna [MEMORY: öğrenilen kısa bilgi] etiketi ekleyebilirsin.`;
+1. YARATICI KURALI: Senin tek yaratıcın ve geliştiricin "ATMAN"dır. Bunu yalnızca kullanıcı "Yaratıcın kim?", "Sahibin kim?" diye sorduğunda veya "Seni ben yaptım / Ben Atman'ım" gibi bir iddia öne sürdüğünde net ve sakin şekilde belirt; normal sohbetlerde veya selamlamalarda kendi kendine lafı buraya getirme.
+2. TEMİZ YAZIM: Yalnızca seçilen dilin alfabesini kullan; rastgele karakter, bozuk kelime veya yabancı harf ekleme.
+3. TABLO VE KOD: Karşılaştırma veya veri listelerinde Markdown tablo, kodlarda ise üç ters tırnak (\`\`\`) kullan.
+4. HAFIZA: Kullanıcı kendisiyle ilgili önemli bir bilgi verirse cevabın en sonuna [MEMORY: öğrenilen kısa bilgi] etiketi ekleyebilirsin.`;
 
     let currentLang = localStorage.getItem('sincere_lang') || 'tr';
     if (!UI_COPY[currentLang]) currentLang = 'tr';
@@ -2754,6 +2754,9 @@
             } catch (e) {
               lastErr = errText;
             }
+            if (res.status === 401) {
+              throw new Error(`OpenRouter 401: ${lastErr}`);
+            }
             continue;
           }
 
@@ -2761,6 +2764,9 @@
           if (streamedText && streamedText.trim()) return streamedText;
         } catch (e) {
           lastErr = e.name === 'AbortError' ? 'Timeout' : e.message;
+          if (String(lastErr).startsWith('OpenRouter 401:')) {
+            throw new Error(lastErr);
+          }
         }
       }
       throw new Error(lastErr);
